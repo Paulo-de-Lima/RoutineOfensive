@@ -66,6 +66,7 @@ export interface AppActions {
 
   unlock: (ids: string[]) => void
   setLastSeenLevel: (level: number) => void
+  markChapterRead: (n: number) => void
   updateSettings: (patch: Partial<Settings>) => void
   completeOnboarding: (name: string, goals: GoalInput[]) => void
   replaceData: (data: AppData) => void
@@ -141,6 +142,7 @@ function pickData(state: AppState): AppData {
     timer: state.timer,
     onboarded: state.onboarded,
     lastSeenLevel: state.lastSeenLevel,
+    storyRead: state.storyRead,
   }
 }
 
@@ -350,7 +352,7 @@ export const useAppStore = create<AppState>()(
         set((s) => ({
           purchases: [
             ...s.purchases,
-            { id: uid(), kind: 'shield', rewardId: null, title: 'Escudo de ofensiva', icon: '🛡️', cost: SHIELD_COST, date: todayKey(), at: Date.now() },
+            { id: uid(), kind: 'shield', rewardId: null, title: 'Escudo de ofensiva', icon: 'shield', cost: SHIELD_COST, date: todayKey(), at: Date.now() },
           ],
         })),
 
@@ -363,6 +365,7 @@ export const useAppStore = create<AppState>()(
         }),
 
       setLastSeenLevel: (level) => set({ lastSeenLevel: level }),
+      markChapterRead: (n) => set((s) => (n > s.storyRead ? { storyRead: n } : s)),
 
       updateSettings: (patch) => set((s) => ({ settings: { ...s.settings, ...patch } })),
 

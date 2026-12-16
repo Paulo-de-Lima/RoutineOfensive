@@ -5,17 +5,24 @@ import type { DateKey } from '@/lib/date'
 import { cn } from '@/lib/utils'
 import { useAppStore } from '@/store/appStore'
 import { Switch } from '@/components/ui/controls'
+import { AppIcon, type IconName } from '@/lib/icons'
 
-export const MOODS: { value: Mood; emoji: string; label: string }[] = [
-  { value: 1, emoji: '😞', label: 'Péssimo' },
-  { value: 2, emoji: '😕', label: 'Ruim' },
-  { value: 3, emoji: '😐', label: 'Ok' },
-  { value: 4, emoji: '🙂', label: 'Bom' },
-  { value: 5, emoji: '😄', label: 'Ótimo' },
+export const MOODS: { value: Mood; icon: IconName; color: string; label: string }[] = [
+  { value: 1, icon: 'mood-1', color: 'var(--cat-red)', label: 'Péssimo' },
+  { value: 2, icon: 'mood-2', color: 'var(--cat-orange)', label: 'Ruim' },
+  { value: 3, icon: 'mood-3', color: 'var(--cat-yellow)', label: 'Ok' },
+  { value: 4, icon: 'mood-4', color: 'var(--cat-aqua)', label: 'Bom' },
+  { value: 5, icon: 'mood-5', color: 'var(--cat-green)', label: 'Ótimo' },
 ]
 
-export function moodEmoji(value: number): string {
-  return MOODS[Math.min(4, Math.max(0, Math.round(value) - 1))].emoji
+/** Ícone do humor (aceita média: arredonda para o humor mais próximo). */
+export function MoodIcon({ value, className }: { value: number; className?: string }) {
+  const m = MOODS[Math.min(4, Math.max(0, Math.round(value) - 1))]
+  return (
+    <span className="inline-flex align-[-0.15em]" style={{ color: m.color }} aria-hidden>
+      <AppIcon name={m.icon} className={className} />
+    </span>
+  )
 }
 
 /** Humor, anotação e "dia de folga" de uma data. */
@@ -72,12 +79,14 @@ function DayJournalForm({ date }: { date: DateKey }) {
                 aria-label={m.label}
                 onClick={() => setMood(date, on ? undefined : m.value)}
                 className={cn(
-                  'flex h-14 flex-col items-center justify-center gap-0.5 rounded-xl border border-transparent text-2xl transition-[background-color,transform] hover:bg-surface-2 active:scale-95',
+                  'press flex h-14 flex-col items-center justify-center gap-1 rounded-xl border border-transparent text-2xl transition-[background-color,opacity,filter] hover:bg-surface-2',
                   on && 'border-border-strong bg-surface-2',
                   entry?.mood && !on && 'opacity-45 grayscale-[60%]',
                 )}
               >
-                <span aria-hidden>{m.emoji}</span>
+                <span aria-hidden className={cn('inline-flex transition-[color,scale] duration-200', on ? 'scale-110' : 'text-muted')} style={on ? { color: m.color } : undefined}>
+                  <AppIcon name={m.icon} className={cn('size-6', on && 'animate-squash')} />
+                </span>
                 <span className="text-[10px] font-semibold text-muted">{m.label}</span>
               </button>
             )

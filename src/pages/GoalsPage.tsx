@@ -16,6 +16,7 @@ import { useUi } from '@/store/uiStore'
 import { Button } from '@/components/ui/Button'
 import { EmptyState, Meter } from '@/components/ui/progress'
 import { GoalIcon } from '@/components/goals/GoalIcon'
+import { AppIcon } from '@/lib/icons'
 
 export default function GoalsPage() {
   const engine = useEngine()
@@ -54,7 +55,7 @@ export default function GoalsPage() {
           </FilterChip>
           {usedAreas.map((a) => (
             <FilterChip key={a.id} active={area === a.id} onClick={() => setArea(area === a.id ? null : a.id)}>
-              <span aria-hidden>{a.icon}</span> {a.name}
+              <AppIcon name={a.icon} fallback="sparkles" className="size-3.5" /> {a.name}
             </FilterChip>
           ))}
           {archived.length ? (
@@ -82,7 +83,7 @@ export default function GoalsPage() {
               <div className="flex flex-wrap justify-center gap-2">
                 {GOAL_TEMPLATES.slice(0, 4).map((t) => (
                   <Button key={t.key} variant="outline" size="sm" onClick={() => openNewGoal(t.input)}>
-                    <span aria-hidden>{t.input.icon}</span> {t.input.title}
+                    <AppIcon name={t.input.icon} className="size-3.5" /> {t.input.title}
                   </Button>
                 ))}
               </div>

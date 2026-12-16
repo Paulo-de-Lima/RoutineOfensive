@@ -27,7 +27,7 @@ function input(goals: Goal[], logs: EngineInput['logs'] = {}, extra: Partial<Eng
 
 const daily = (patch: Partial<GoalInput> = {}): GoalInput => ({
   title: 'Meta',
-  icon: '🎯',
+  icon: 'target',
   color: 'blue',
   areaId: null,
   metric: 'check',

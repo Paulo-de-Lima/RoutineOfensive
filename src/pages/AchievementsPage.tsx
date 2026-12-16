@@ -32,7 +32,8 @@ import type { Reward } from '@/domain/types'
 import { MAX_SHIELDS, SHIELD_COST, totalXpForLevel } from '@/domain/xp'
 import { formatNumber, relativeDay } from '@/lib/format'
 import { celebrate, sfx, vibrate } from '@/lib/feedback'
-import { cn, firstGrapheme } from '@/lib/utils'
+import { cn } from '@/lib/utils'
+import { AppIcon, IconGrid, REWARD_ICON_CHOICES, resolveIcon } from '@/lib/icons'
 import { useAppStore } from '@/store/appStore'
 import { useEngine } from '@/store/engineContext'
 import { useFx } from '@/store/fxStore'
@@ -240,7 +241,7 @@ function Shop() {
     if (!confirm) return
     if (confirm === 'shield') {
       buyShield()
-      toast({ title: 'Escudo garantido!', description: 'Ele protege automaticamente um dia perdido.', icon: '🛡️', tone: 'success' })
+      toast({ title: 'Escudo garantido!', description: 'Ele protege automaticamente um dia perdido.', icon: 'shield', tone: 'success' })
     } else {
       buyReward(confirm.id)
       toast({ title: 'Recompensa resgatada!', description: `${confirm.title} — aproveite, você mereceu.`, icon: confirm.icon, tone: 'success' })
@@ -279,7 +280,7 @@ function Shop() {
         </div>
         <ul className="grid grid-cols-1 gap-3 xs:grid-cols-2 lg:grid-cols-3">
           <RewardCard
-            icon="🛡️"
+            icon="shield"
             title="Escudo de ofensiva"
             subtitle={`Você tem ${engine.streak.shields}/${MAX_SHIELDS}`}
             cost={SHIELD_COST}
@@ -300,7 +301,7 @@ function Shop() {
               onEdit={() => setEditing(r)}
               onDelete={() => {
                 deleteReward(r.id)
-                toast({ title: 'Recompensa removida', description: r.title, icon: '🗑️' })
+                toast({ title: 'Recompensa removida', description: r.title, icon: 'trash' })
               }}
             />
           ))}
@@ -315,8 +316,8 @@ function Shop() {
           <ul className="divide-y divide-border">
             {history.map((p) => (
               <li key={p.id} className="flex items-center gap-3 py-2.5 text-sm">
-                <span className="text-xl" aria-hidden>
-                  {p.icon}
+                <span className="grid size-8 place-items-center rounded-lg bg-surface-2 text-base" aria-hidden>
+                  <AppIcon name={p.icon} fallback="gift" />
                 </span>
                 <span className="min-w-0 flex-1 truncate font-medium">{p.title}</span>
                 <span className="text-xs text-muted">{relativeDay(p.date, engine.today)}</span>
@@ -337,7 +338,7 @@ function Shop() {
           confirm === 'shield'
             ? `O escudo custa ${SHIELD_COST} moedas e salva sua ofensiva num dia perdido.`
             : confirm
-              ? `${confirm.icon} ${confirm.title} por ${formatNumber(confirm.cost)} moedas. Saldo depois: ${formatNumber(coins - confirm.cost)}.`
+              ? `${confirm.title} por ${formatNumber(confirm.cost)} moedas. Saldo depois: ${formatNumber(coins - confirm.cost)}.`
               : ''
         }
         confirmLabel={confirm === 'shield' ? 'Comprar' : 'Resgatar'}
@@ -380,7 +381,7 @@ function RewardCard({
     <li className={cn('card flex flex-col p-4', special && 'border-[color-mix(in_oklab,var(--cat-blue)_35%,transparent)]')}>
       <div className="flex items-start gap-3">
         <span className="grid size-11 shrink-0 place-items-center rounded-xl bg-surface-2 text-2xl" aria-hidden>
-          {icon}
+          <AppIcon name={icon} fallback="gift" className={special ? 'text-[var(--cat-blue)]' : 'text-fg'} />
         </span>
         <div className="min-w-0 flex-1">
           <p className="text-sm font-bold leading-snug">{title}</p>
@@ -421,18 +422,17 @@ function RewardEditor({ reward, onClose }: { reward: Reward | 'new' | null; onCl
 }
 
 const COST_PRESETS = [50, 100, 200, 500, 1000]
-const REWARD_EMOJIS = ['🎁', '📺', '🎮', '🍰', '🍕', '☕', '🛍️', '🎬', '📚', '🏖️', '💆', '🎧']
 
 function RewardForm({ reward, onClose }: { reward: Reward | null; onClose: () => void }) {
   const addReward = useAppStore((s) => s.addReward)
   const updateReward = useAppStore((s) => s.updateReward)
   const [title, setTitle] = useState(reward?.title ?? '')
-  const [icon, setIcon] = useState(reward?.icon ?? '🎁')
+  const [icon, setIcon] = useState<string>(resolveIcon(reward?.icon, 'gift'))
   const [cost, setCost] = useState(reward?.cost ?? 100)
 
   const save = () => {
     if (!title.trim() || cost < 1) return
-    const data = { title: title.trim(), icon: firstGrapheme(icon) || '🎁', cost: Math.round(cost) }
+    const data = { title: title.trim(), icon, cost: Math.round(cost) }
     if (reward) updateReward(reward.id, data)
     else addReward(data)
     onClose()
@@ -448,20 +448,7 @@ function RewardForm({ reward, onClose }: { reward: Reward | null; onClose: () =>
     >
       <div>
         <span className="mb-1.5 block text-[13px] font-semibold">Ícone</span>
-        <div className="flex flex-wrap gap-1.5">
-          {REWARD_EMOJIS.map((e) => (
-            <button
-              key={e}
-              type="button"
-              onClick={() => setIcon(e)}
-              aria-label={`Usar ${e}`}
-              aria-pressed={icon === e}
-              className={cn('grid size-9 place-items-center rounded-lg text-lg hover:bg-surface-2', icon === e && 'bg-surface-3')}
-            >
-              {e}
-            </button>
-          ))}
-        </div>
+        <IconGrid choices={REWARD_ICON_CHOICES} value={icon} onChange={setIcon} label="Ícone da recompensa" />
       </div>
       <div>
         <Label htmlFor="reward-title">Recompensa</Label>

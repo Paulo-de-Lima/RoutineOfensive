@@ -9,18 +9,50 @@ type Wave = OscillatorType
 
 let ctx: AudioContext | null = null
 
-function audio(): AudioContext | null {
+function createContext(): AudioContext | null {
   if (typeof window === 'undefined') return null
   if (!ctx) {
     const Ctor = window.AudioContext ?? (window as unknown as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext
     if (!Ctor) return null
     ctx = new Ctor()
   }
-  if (ctx.state === 'suspended') void ctx.resume()
   return ctx
 }
 
+function audio(): AudioContext | null {
+  const ac = createContext()
+  if (ac?.state === 'suspended') void ac.resume()
+  return ac
+}
+
+/**
+ * Criar o AudioContext é caro (centenas de ms em alguns aparelhos). Ele é criado
+ * em segundo plano, quando o navegador está ocioso, e "destravado" no primeiro
+ * toque — assim o primeiro clique não congela a tela.
+ */
+export function prepareAudio(): void {
+  if (typeof window === 'undefined') return
+  const idle = window.requestIdleCallback ?? ((cb: () => void) => setTimeout(cb, 1500))
+  idle(() => {
+    if (soundOn()) createContext()
+  })
+  const unlock = () => {
+    if (soundOn()) audio()
+    window.removeEventListener('pointerdown', unlock, true)
+  }
+  window.addEventListener('pointerdown', unlock, { capture: true, passive: true })
+}
+
+/** Roda depois que a tela já foi atualizada (o som nunca atrasa a resposta visual). */
+function afterPaint(fn: () => void) {
+  requestAnimationFrame(() => setTimeout(fn, 0))
+}
+
 function tone(freq: number, start: number, duration: number, wave: Wave = 'sine', gain = 0.07) {
+  afterPaint(() => playTone(freq, start, duration, wave, gain))
+}
+
+function playTone(freq: number, start: number, duration: number, wave: Wave, gain: number) {
   const ac = audio()
   if (!ac) return
   const t0 = ac.currentTime + start

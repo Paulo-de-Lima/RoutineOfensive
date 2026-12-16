@@ -5,7 +5,7 @@ import { cn } from '@/lib/utils'
 import { Button } from './Button'
 
 const overlayClass =
-  'fixed inset-0 z-50 bg-black/45 backdrop-blur-[2px] data-[state=open]:animate-fade-in data-[state=closed]:animate-fade-out'
+  'fixed inset-0 z-50 bg-black/50 data-[state=open]:animate-fade-in data-[state=closed]:animate-fade-out'
 
 const contentClass = (size: 'sm' | 'md' | 'lg') =>
   cn(
@@ -13,7 +13,7 @@ const contentClass = (size: 'sm' | 'md' | 'lg') =>
     // celular: folha que sobe de baixo
     'inset-x-0 bottom-0 max-h-[92dvh] rounded-t-3xl pb-safe animate-sheet-in data-[state=closed]:animate-fade-out',
     // telas maiores: diálogo centralizado
-    'sm:inset-auto sm:left-1/2 sm:top-1/2 sm:max-h-[min(88dvh,780px)] sm:w-[calc(100%-2rem)] sm:-translate-x-1/2 sm:-translate-y-1/2 sm:rounded-2xl sm:pb-0 sm:animate-dialog-in',
+    'sm:inset-auto sm:left-1/2 sm:top-1/2 sm:max-h-[min(88dvh,780px)] sm:w-[calc(100%-2rem)] sm:-translate-x-1/2 sm:-translate-y-1/2 sm:rounded-2xl sm:pb-0 sm:animate-dialog-in sm:from-tap',
     size === 'lg' ? 'sm:max-w-2xl' : size === 'sm' ? 'sm:max-w-sm' : 'sm:max-w-lg',
   )
 
@@ -90,7 +90,7 @@ export function ConfirmDialog({
     <AlertDialog.Root open={open} onOpenChange={onOpenChange}>
       <AlertDialog.Portal>
         <AlertDialog.Overlay className={overlayClass} />
-        <AlertDialog.Content className={cn(contentClass('sm'), 'px-5 pb-5 pt-5 sm:px-6')}>
+        <AlertDialog.Content className={cn(contentClass('sm'), 'px-5 pb-5 pt-5 sm:px-6 sm:pb-6')}>
           <AlertDialog.Title className="text-lg font-bold tracking-tight">{title}</AlertDialog.Title>
           <AlertDialog.Description className="mt-1.5 text-sm leading-relaxed text-muted">{description}</AlertDialog.Description>
           <div className="mt-5 flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">

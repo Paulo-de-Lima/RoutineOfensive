@@ -37,7 +37,7 @@ export function useLogAction() {
         title: 'Dia perfeito!',
         description: `Todas as metas de ${date === today ? 'hoje' : 'do dia'} concluídas. +${PERFECT_DAY_BONUS} XP de bônus.`,
         tone: 'success',
-        icon: '⭐',
+        icon: 'star',
       })
     } else if (!wasDone && isDone) {
       sfx.complete()

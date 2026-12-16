@@ -20,6 +20,8 @@ import { TaskRow } from '@/components/tasks/TaskRow'
 import { Button } from '@/components/ui/Button'
 import { SectionTitle } from '@/components/ui/controls'
 import { EmptyState } from '@/components/ui/progress'
+import { AppIcon } from '@/lib/icons'
+import { JourneyCard } from '@/components/story/JourneyCard'
 
 export default function TodayPage() {
   const engine = useEngine()
@@ -154,9 +156,10 @@ export default function TodayPage() {
         )}
       </div>
 
-      <aside className="min-w-0 space-y-6" aria-label="Painel do dia">
+      <aside className="stagger min-w-0 space-y-6" aria-label="Painel do dia">
         <DaySummary day={day} className="hidden lg:block" />
         <StreakCard />
+        <JourneyCard />
         <TasksPanel date={date} isToday={isToday} />
         <section className="card p-4 sm:p-5" aria-labelledby="journal-title">
           <h2 id="journal-title" className="mb-3 text-[15px] font-bold tracking-tight">
@@ -304,7 +307,7 @@ function FirstGoalPrompt() {
             className="flex items-center gap-3 rounded-xl border border-border p-3 text-left transition-colors hover:bg-surface-2"
           >
             <span className="text-2xl" aria-hidden>
-              {t.input.icon}
+              <AppIcon name={t.input.icon} />
             </span>
             <span className="min-w-0">
               <span className="block truncate text-sm font-semibold">{t.input.title}</span>

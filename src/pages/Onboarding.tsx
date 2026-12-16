@@ -1,21 +1,19 @@
 import { ArrowLeft, ArrowRight, Check, ChartColumn, Coins, Flame, Gift, Shield, SlidersHorizontal, Zap } from 'lucide-react'
 import { useState, type ReactNode } from 'react'
 import { GOAL_TEMPLATES } from '@/domain/defaults'
-import { buildDemoData } from '@/domain/demo'
-import { todayKey } from '@/lib/date'
 import { celebrate, sfx } from '@/lib/feedback'
 import { cn } from '@/lib/utils'
 import { useAppStore } from '@/store/appStore'
 import { Button } from '@/components/ui/Button'
 import { Input, Label } from '@/components/ui/controls'
 import { LogoMark } from '@/components/layout/Logo'
+import { AppIcon } from '@/lib/icons'
 
 export default function Onboarding() {
   const [step, setStep] = useState(0)
   const [name, setName] = useState('')
   const [picked, setPicked] = useState<string[]>(['water', 'gym', 'read'])
   const completeOnboarding = useAppStore((s) => s.completeOnboarding)
-  const replaceData = useAppStore((s) => s.replaceData)
 
   const finish = () => {
     const inputs = GOAL_TEMPLATES.filter((t) => picked.includes(t.key)).map((t) => t.input)
@@ -23,8 +21,6 @@ export default function Onboarding() {
     sfx.fanfare()
     celebrate('small')
   }
-
-  const loadDemo = () => replaceData(buildDemoData(todayKey(), name.trim()))
 
   const toggle = (key: string) => setPicked((p) => (p.includes(key) ? p.filter((k) => k !== key) : [...p, key]))
 
@@ -95,7 +91,7 @@ export default function Onboarding() {
                     )}
                   >
                     <span className="grid size-11 shrink-0 place-items-center rounded-xl bg-surface-2 text-2xl" aria-hidden>
-                      {t.input.icon}
+                      <AppIcon name={t.input.icon} />
                     </span>
                     <span className="min-w-0 flex-1">
                       <span className="block truncate text-sm font-semibold">{t.input.title}</span>
@@ -136,9 +132,7 @@ export default function Onboarding() {
               <ArrowLeft className="size-4" aria-hidden /> Voltar
             </Button>
           ) : (
-            <button onClick={loadDemo} className="text-left text-[13px] font-semibold text-muted underline-offset-4 hover:text-fg hover:underline">
-              Explorar com dados de exemplo
-            </button>
+            <span />
           )}
           {step < 2 ? (
             <Button size="lg" onClick={() => setStep((s) => s + 1)}>

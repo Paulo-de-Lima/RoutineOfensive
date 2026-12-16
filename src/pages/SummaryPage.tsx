@@ -15,7 +15,7 @@ import {
   Trophy,
   Zap,
 } from 'lucide-react'
-import { useMemo, useState, type ReactNode } from 'react'
+import { useMemo, useState } from 'react'
 import { Link, useSearchParams } from 'react-router'
 import { getDay, type DayStats, type Engine } from '@/domain/engine'
 import { colorVar, formatValue } from '@/domain/goals'
@@ -29,11 +29,12 @@ import { ChartCard, DataTable } from '@/components/charts/ChartCard'
 import { ColumnChart, niceScale, type ColumnDatum } from '@/components/charts/ColumnChart'
 import { Heatmap } from '@/components/charts/Heatmap'
 import { StatTile } from '@/components/charts/StatTile'
-import { moodEmoji, MOODS } from '@/components/day/DayJournal'
+import { MoodIcon, MOODS } from '@/components/day/DayJournal'
 import { GoalIcon } from '@/components/goals/GoalIcon'
 import { Button, buttonClass } from '@/components/ui/Button'
 import { Segmented } from '@/components/ui/controls'
 import { EmptyState, Meter } from '@/components/ui/progress'
+import { AppIcon, type IconName } from '@/lib/icons'
 
 type View = 'dia' | 'semana' | 'geral'
 
@@ -376,7 +377,7 @@ function AreasBreakdown({ week }: { week: WeekSummary }) {
           <li key={a.area?.id ?? 'none'}>
             <div className="mb-1.5 flex items-baseline justify-between gap-3 text-sm">
               <span className="truncate font-semibold">
-                <span aria-hidden>{a.area?.icon ?? '•'}</span> {a.area?.name ?? 'Sem área'}
+                <AppIcon name={a.area?.icon} fallback="sparkles" className="size-3.5" /> {a.area?.name ?? 'Sem área'}
                 <span className="ml-1.5 text-xs font-medium text-muted">
                   {a.goals} {a.goals === 1 ? 'meta' : 'metas'}
                 </span>
@@ -400,7 +401,7 @@ function MoodWeek({ week, engine }: { week: WeekSummary; engine: Engine }) {
         </h2>
         {week.moodAvg !== null ? (
           <span className="text-[13px] font-semibold text-muted">
-            Média {moodEmoji(week.moodAvg)} {formatNumber(week.moodAvg)}
+            Média <MoodIcon value={week.moodAvg} className="size-3.5" /> {formatNumber(week.moodAvg)}
           </span>
         ) : null}
       </div>
@@ -410,7 +411,7 @@ function MoodWeek({ week, engine }: { week: WeekSummary; engine: Engine }) {
           return (
             <li key={date} className="flex flex-col items-center gap-1">
               <span className={cn('grid size-9 place-items-center rounded-xl text-xl', mood ? 'bg-surface-2' : 'border border-dashed border-border-strong')} title={mood ? MOODS[mood - 1].label : 'Sem registro'}>
-                <span aria-hidden>{mood ? MOODS[mood - 1].emoji : ''}</span>
+                {mood ? <MoodIcon value={mood} className="size-4" /> : <span aria-hidden />}
                 <span className="sr-only">{mood ? MOODS[mood - 1].label : 'sem registro'}</span>
               </span>
               <span className="text-[10px] font-semibold text-subtle">{WEEKDAYS_SHORT[parseKey(date).getDay()]}</span>
@@ -582,7 +583,7 @@ function DayView({ engine }: { engine: Engine }) {
                 {entry.mood ? (
                   <p className="text-sm">
                     <span className="mr-1.5 text-xl" aria-hidden>
-                      {MOODS[entry.mood - 1].emoji}
+                      <MoodIcon value={entry.mood} className="size-4" />
                     </span>
                     Humor: <span className="font-semibold">{MOODS[entry.mood - 1].label}</span>
                   </p>
@@ -693,13 +694,13 @@ function OverallView({ engine }: { engine: Engine }) {
 
 function Facts({ engine }: { engine: Engine }) {
   const { totals } = engine
-  const facts: { icon: ReactNode; label: string; value: string }[] = [
-    { icon: '📅', label: 'Dias ativos', value: formatNumber(totals.activeDays) },
-    { icon: '🗓️', label: 'Metas semanais batidas', value: formatNumber(totals.weeklyCompleted) },
-    { icon: '🚀', label: 'Dias em que superou uma meta', value: formatNumber(totals.overachieved) },
-    { icon: '✍️', label: 'Dias com anotações', value: formatNumber(totals.journalDays) },
-    { icon: '⭐', label: 'Maior sequência de dias perfeitos', value: formatNumber(totals.bestPerfectRun) },
-    { icon: '🎁', label: 'Recompensas resgatadas', value: formatNumber(totals.purchases) },
+  const facts: { icon: IconName; label: string; value: string }[] = [
+    { icon: 'calendar', label: 'Dias ativos', value: formatNumber(totals.activeDays) },
+    { icon: 'calendar-days', label: 'Metas semanais batidas', value: formatNumber(totals.weeklyCompleted) },
+    { icon: 'rocket', label: 'Dias em que superou uma meta', value: formatNumber(totals.overachieved) },
+    { icon: 'write', label: 'Dias com anotações', value: formatNumber(totals.journalDays) },
+    { icon: 'star', label: 'Maior sequência de dias perfeitos', value: formatNumber(totals.bestPerfectRun) },
+    { icon: 'gift', label: 'Recompensas resgatadas', value: formatNumber(totals.purchases) },
   ]
   return (
     <section className="card p-4 sm:p-5" aria-labelledby="facts-title">
@@ -710,7 +711,7 @@ function Facts({ engine }: { engine: Engine }) {
         {facts.map((f) => (
           <div key={f.label} className="flex items-center justify-between gap-3 border-b border-border py-2.5 text-sm last:border-0 sm:[&:nth-last-child(2)]:border-0">
             <dt className="flex items-center gap-2 text-muted">
-              <span aria-hidden>{f.icon}</span>
+              <AppIcon name={f.icon} className="size-4 text-muted" />
               {f.label}
             </dt>
             <dd className="font-bold tabular-nums">{f.value}</dd>
