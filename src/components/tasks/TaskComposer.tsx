@@ -10,7 +10,7 @@ import { useAppStore } from '@/store/appStore'
 import { useToday } from '@/store/fxStore'
 import { PRIORITY_COLOR, PRIORITY_LABEL } from './TaskRow'
 
-const menuContent = 'z-50 min-w-44 animate-fade-in rounded-xl border border-border bg-surface p-1 shadow-pop outline-none'
+const menuContent = 'z-50 min-w-44 origin-(--radix-dropdown-menu-content-transform-origin) animate-pop-in rounded-xl border border-border bg-surface p-1 shadow-pop outline-none'
 const menuItem =
   'flex h-9 cursor-pointer select-none items-center gap-2 rounded-lg px-2.5 text-[13px] font-medium outline-none data-[highlighted]:bg-surface-2'
 

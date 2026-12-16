@@ -2,6 +2,7 @@ import { Check } from 'lucide-react'
 import { colorVar } from '@/domain/goals'
 import type { ColorKey } from '@/domain/types'
 import { cn } from '@/lib/utils'
+import { AppIcon } from '@/lib/icons'
 
 export function GoalIcon({
   icon,
@@ -28,7 +29,7 @@ export function GoalIcon({
       style={{ ['--c' as string]: colorVar(color) }}
       aria-hidden
     >
-      <span className="leading-none">{icon}</span>
+      <AppIcon name={icon} className="size-[0.95em]" />
       {done ? (
         <span className="absolute -bottom-1 -right-1 grid size-[18px] animate-pop place-items-center rounded-full border-2 border-surface bg-success text-white">
           <Check className="size-2.5" strokeWidth={4} />

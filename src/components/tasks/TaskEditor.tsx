@@ -11,6 +11,7 @@ import { Button } from '@/components/ui/Button'
 import { Input, Label, Textarea } from '@/components/ui/controls'
 import { Modal } from '@/components/ui/Modal'
 import { PRIORITY_COLOR, PRIORITY_LABEL } from './TaskRow'
+import { AppIcon } from '@/lib/icons'
 
 export function TaskEditorDialog() {
   const taskId = useUi((s) => s.taskEditor)
@@ -47,7 +48,7 @@ function Editor({ task, onDone }: { task: Task; onDone: () => void }) {
     toast({
       title: 'Tarefa excluída',
       description: task.title,
-      icon: '🗑️',
+      icon: 'trash',
       action: {
         label: 'Desfazer',
         onClick: () =>
@@ -126,7 +127,7 @@ function Editor({ task, onDone }: { task: Task; onDone: () => void }) {
                     on && 'border-transparent bg-primary text-primary-fg hover:bg-primary',
                   )}
                 >
-                  <span aria-hidden>{a.icon}</span>
+                  <AppIcon name={a.icon} fallback="sparkles" className="size-3.5" />
                   {a.name}
                 </button>
               )

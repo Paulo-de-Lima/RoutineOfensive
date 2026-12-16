@@ -15,6 +15,7 @@ const GoalDetailPage = lazy(() => import('@/pages/GoalDetailPage'))
 const TasksPage = lazy(() => import('@/pages/TasksPage'))
 const SummaryPage = lazy(() => import('@/pages/SummaryPage'))
 const AchievementsPage = lazy(() => import('@/pages/AchievementsPage'))
+const JourneyPage = lazy(() => import('@/pages/JourneyPage'))
 const SettingsPage = lazy(() => import('@/pages/SettingsPage'))
 const NotFoundPage = lazy(() => import('@/pages/NotFoundPage'))
 
@@ -28,6 +29,7 @@ const router = createBrowserRouter([
       { path: 'metas', element: <GoalsPage /> },
       { path: 'metas/:id', element: <GoalDetailPage /> },
       { path: 'tarefas', element: <TasksPage /> },
+      { path: 'jornada', element: <JourneyPage /> },
       { path: 'resumos', element: <SummaryPage /> },
       { path: 'conquistas', element: <AchievementsPage /> },
       { path: 'ajustes', element: <SettingsPage /> },

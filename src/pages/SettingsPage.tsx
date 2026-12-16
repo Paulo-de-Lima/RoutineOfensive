@@ -1,18 +1,18 @@
-import { Download, FlaskConical, Monitor, Moon, Pencil, Plus, Sun, Trash2, Upload } from 'lucide-react'
+import { Download, Monitor, Moon, Pencil, Plus, Sun, Trash2, Upload } from 'lucide-react'
 import { RadioGroup } from 'radix-ui'
 import { useRef, useState, type ReactNode } from 'react'
 import { useNavigate } from 'react-router'
-import { buildDemoData } from '@/domain/demo'
 import { COLOR_KEYS, COLOR_LABEL, colorVar } from '@/domain/goals'
 import { BACKUP_APP_ID, parseBackup, type BackupFile } from '@/domain/sanitize'
 import type { Area, ColorKey, StreakRule } from '@/domain/types'
 import { todayKey } from '@/lib/date'
-import { cn, downloadFile, firstGrapheme } from '@/lib/utils'
+import { cn, downloadFile } from '@/lib/utils'
 import { getAppData, useAppStore } from '@/store/appStore'
 import { useFx } from '@/store/fxStore'
 import { Button } from '@/components/ui/Button'
 import { Input, Label, Segmented, Switch } from '@/components/ui/controls'
 import { ConfirmDialog, Modal } from '@/components/ui/Modal'
+import { AppIcon, AREA_ICON_CHOICES, IconGrid, resolveIcon } from '@/lib/icons'
 
 const STREAK_RULES: { value: StreakRule; title: string; text: string }[] = [
   { value: 'any', title: 'Qualquer progresso', text: 'Registrou algo no dia, a ofensiva continua. Recomendado para criar o hábito.' },
@@ -170,7 +170,7 @@ function AreasCard() {
             return (
               <li key={a.id} className="flex items-center gap-3 py-2.5">
                 <span className="tint grid size-9 place-items-center rounded-xl text-lg" style={{ ['--c' as string]: colorVar(a.color) }} aria-hidden>
-                  {a.icon}
+                  <AppIcon name={a.icon} fallback="sparkles" />
                 </span>
                 <span className="min-w-0 flex-1">
                   <span className="block truncate text-sm font-semibold">{a.name}</span>
@@ -211,11 +211,11 @@ function AreaForm({ area, onClose }: { area: Area | null; onClose: () => void })
   const addArea = useAppStore((s) => s.addArea)
   const updateArea = useAppStore((s) => s.updateArea)
   const [name, setName] = useState(area?.name ?? '')
-  const [icon, setIcon] = useState(area?.icon ?? '✨')
+  const [icon, setIcon] = useState<string>(resolveIcon(area?.icon, 'sparkles'))
   const [color, setColor] = useState<ColorKey>(area?.color ?? 'violet')
   const save = () => {
     if (!name.trim()) return
-    const data = { name: name.trim(), icon: firstGrapheme(icon) || '✨', color }
+    const data = { name: name.trim(), icon, color }
     if (area) updateArea(area.id, data)
     else addArea(data)
     onClose()
@@ -228,11 +228,11 @@ function AreaForm({ area, onClose }: { area: Area | null; onClose: () => void })
       }}
       className="space-y-4"
     >
+      <div>
+        <span className="mb-1.5 block text-[13px] font-semibold">Ícone</span>
+        <IconGrid choices={AREA_ICON_CHOICES} value={icon} onChange={setIcon} label="Ícone da área" />
+      </div>
       <div className="flex gap-3">
-        <div>
-          <Label htmlFor="area-icon">Emoji</Label>
-          <Input id="area-icon" value={icon} onChange={(e) => setIcon(e.target.value)} className="w-16 text-center text-lg" maxLength={8} />
-        </div>
         <div className="flex-1">
           <Label htmlFor="area-name">Nome</Label>
           <Input id="area-name" value={name} maxLength={30} onChange={(e) => setName(e.target.value)} placeholder="Ex.: Relacionamentos" />
@@ -274,25 +274,24 @@ function AreaForm({ area, onClose }: { area: Area | null; onClose: () => void })
 function DataCard() {
   const replaceData = useAppStore((s) => s.replaceData)
   const resetAll = useAppStore((s) => s.resetAll)
-  const name = useAppStore((s) => s.settings.name)
   const toast = useFx((s) => s.toast)
   const navigate = useNavigate()
   const fileRef = useRef<HTMLInputElement>(null)
-  const [confirm, setConfirm] = useState<'demo' | 'reset' | null>(null)
+  const [confirm, setConfirm] = useState<'reset' | null>(null)
 
   const exportData = () => {
     const file: BackupFile = { app: BACKUP_APP_ID, version: 1, exportedAt: new Date().toISOString(), data: getAppData() }
     downloadFile(`rotina-ofensiva-backup-${todayKey()}.json`, JSON.stringify(file, null, 2))
-    toast({ title: 'Backup exportado', description: 'Guarde o arquivo num lugar seguro.', icon: '💾', tone: 'success' })
+    toast({ title: 'Backup exportado', description: 'Guarde o arquivo num lugar seguro.', icon: 'save', tone: 'success' })
   }
 
   const importData = async (file: File) => {
     try {
       const data = parseBackup(await file.text())
       replaceData(data)
-      toast({ title: 'Backup importado', description: `${data.goals.length} metas e ${data.tasks.length} tarefas restauradas.`, icon: '✅', tone: 'success' })
+      toast({ title: 'Backup importado', description: `${data.goals.length} metas e ${data.tasks.length} tarefas restauradas.`, icon: 'check', tone: 'success' })
     } catch (e) {
-      toast({ title: 'Não foi possível importar', description: e instanceof Error ? e.message : 'Arquivo inválido.', icon: '⚠️', tone: 'danger' })
+      toast({ title: 'Não foi possível importar', description: e instanceof Error ? e.message : 'Arquivo inválido.', icon: 'alert', tone: 'danger' })
     } finally {
       if (fileRef.current) fileRef.current.value = ''
     }
@@ -320,25 +319,10 @@ function DataCard() {
             if (file) void importData(file)
           }}
         />
-        <Button variant="outline" className="justify-start" onClick={() => setConfirm('demo')}>
-          <FlaskConical className="size-4" aria-hidden /> Carregar dados de exemplo
-        </Button>
         <Button variant="outline" className="justify-start text-danger-text hover:text-danger-text" onClick={() => setConfirm('reset')}>
           <Trash2 className="size-4" aria-hidden /> Apagar todos os dados
         </Button>
       </div>
-      <ConfirmDialog
-        open={confirm === 'demo'}
-        onOpenChange={(o) => !o && setConfirm(null)}
-        title="Carregar dados de exemplo?"
-        description="Isso substitui seus dados atuais por 8 semanas de histórico fictício, ótimo para explorar os resumos. Exporte um backup antes se quiser guardar o que tem."
-        confirmLabel="Carregar exemplo"
-        tone="danger"
-        onConfirm={() => {
-          replaceData(buildDemoData(todayKey(), name))
-          toast({ title: 'Dados de exemplo carregados', description: 'Explore os resumos e as conquistas!', icon: '🧪' })
-        }}
-      />
       <ConfirmDialog
         open={confirm === 'reset'}
         onOpenChange={(o) => !o && setConfirm(null)}
@@ -350,7 +334,7 @@ function DataCard() {
           // volta para o início antes: depois do onboarding o app abre em "Hoje"
           navigate('/', { replace: true })
           resetAll()
-          toast({ title: 'Tudo limpo', description: 'Um novo começo!', icon: '🧹' })
+          toast({ title: 'Tudo limpo', description: 'Um novo começo!', icon: 'clean' })
         }}
       />
     </Card>

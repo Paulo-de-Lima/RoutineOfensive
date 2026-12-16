@@ -27,6 +27,8 @@ export interface ToastItem {
 export interface LevelUpInfo {
   level: number
   title: string
+  /** Capítulo da Jornada liberado junto com o nível. */
+  chapter: number | null
 }
 
 interface FxState {

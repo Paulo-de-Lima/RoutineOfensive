@@ -144,6 +144,8 @@ export interface AppData {
   timer: ActiveTimer | null
   onboarded: boolean
   lastSeenLevel: number
+  /** Maior capítulo da Jornada já aberto pelo usuário. */
+  storyRead: number
 }
 
 /** Valores do formulário de meta (criação/edição). */

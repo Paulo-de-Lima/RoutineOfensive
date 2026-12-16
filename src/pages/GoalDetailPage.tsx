@@ -118,7 +118,7 @@ export default function GoalDetailPage() {
               </Button>
             </DropdownMenu.Trigger>
             <DropdownMenu.Portal>
-              <DropdownMenu.Content align="end" sideOffset={6} className="z-50 min-w-48 animate-fade-in rounded-xl border border-border bg-surface p-1 shadow-pop outline-none">
+              <DropdownMenu.Content align="end" sideOffset={6} className="z-50 min-w-48 origin-(--radix-dropdown-menu-content-transform-origin) animate-pop-in rounded-xl border border-border bg-surface p-1 shadow-pop outline-none">
                 <DropdownMenu.Item className={menuItem} onSelect={() => moveGoal(goal.id, -1)}>
                   <ArrowUp aria-hidden /> Mover para cima
                 </DropdownMenu.Item>
@@ -135,7 +135,7 @@ export default function GoalDetailPage() {
                     className={menuItem}
                     onSelect={() => {
                       archiveGoal(goal.id)
-                      toast({ title: 'Meta arquivada', description: 'O histórico e o XP continuam guardados.', icon: '📦' })
+                      toast({ title: 'Meta arquivada', description: 'O histórico e o XP continuam guardados.', icon: 'archive' })
                     }}
                   >
                     <Archive aria-hidden /> Arquivar
@@ -156,7 +156,7 @@ export default function GoalDetailPage() {
           <h1 className="text-2xl font-extrabold tracking-tight sm:text-[28px]">{goal.title}</h1>
           <p className="mt-0.5 text-sm text-muted">
             {describeRule(goal, rule)}
-            {area ? ` · ${area.icon} ${area.name}` : ''}
+            {area ? ` · ${area.name}` : ''}
           </p>
           <p className="mt-1 text-xs text-subtle">
             Criada em {formatDateFull(goal.createdAt)}
@@ -251,7 +251,7 @@ export default function GoalDetailPage() {
         onConfirm={() => {
           deleteGoal(goal.id)
           navigate('/metas', { replace: true })
-          toast({ title: 'Meta excluída', description: goal.title, icon: '🗑️' })
+          toast({ title: 'Meta excluída', description: goal.title, icon: 'trash' })
         }}
       />
     </div>

@@ -77,7 +77,7 @@ function sanitizeGoal(raw: unknown, index: number): Goal | null {
   return {
     id,
     title,
-    icon: str(raw.icon, '🎯') || '🎯',
+    icon: str(raw.icon, 'target') || 'target',
     color: color(raw.color),
     areaId: typeof raw.areaId === 'string' ? raw.areaId : null,
     unit: str(raw.unit),
@@ -134,7 +134,7 @@ function sanitizeArea(raw: unknown): Area | null {
   const id = str(raw.id)
   const name = str(raw.name).trim()
   if (!id || !name) return null
-  return { id, name, icon: str(raw.icon, '✨') || '✨', color: color(raw.color, 'violet') }
+  return { id, name, icon: str(raw.icon, 'sparkles') || 'sparkles', color: color(raw.color, 'violet') }
 }
 
 function sanitizeDays(raw: unknown): Record<string, DayEntry> {
@@ -158,7 +158,7 @@ function sanitizeReward(raw: unknown): Reward | null {
   const id = str(raw.id)
   const title = str(raw.title).trim()
   if (!id || !title) return null
-  return { id, title, icon: str(raw.icon, '🎁') || '🎁', cost: Math.max(1, Math.round(num(raw.cost, 100))) }
+  return { id, title, icon: str(raw.icon, 'gift') || 'gift', cost: Math.max(1, Math.round(num(raw.cost, 100))) }
 }
 
 function sanitizePurchase(raw: unknown): Purchase | null {
@@ -170,7 +170,7 @@ function sanitizePurchase(raw: unknown): Purchase | null {
     kind: raw.kind === 'shield' ? 'shield' : 'reward',
     rewardId: typeof raw.rewardId === 'string' ? raw.rewardId : null,
     title: str(raw.title, 'Recompensa'),
-    icon: str(raw.icon, '🎁'),
+    icon: str(raw.icon, 'gift'),
     cost: Math.max(0, Math.round(num(raw.cost))),
     date: raw.date as string,
     at: num(raw.at, Date.now()),
@@ -237,6 +237,7 @@ export function sanitizeData(raw: unknown): AppData {
     timer: timer && goalIds.has(timer.goalId) ? timer : null,
     onboarded: bool(raw.onboarded, goals.length > 0),
     lastSeenLevel: Math.max(1, Math.round(num(raw.lastSeenLevel, 1))),
+    storyRead: Math.max(0, Math.round(num(raw.storyRead, 0))),
   }
 }
 

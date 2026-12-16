@@ -1,7 +1,7 @@
 import { CircleCheck, Clock3, Hash, ListChecks, Plus, Trash2 } from 'lucide-react'
 import { Popover, RadioGroup } from 'radix-ui'
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
-import { EMOJI_CHOICES, GOAL_TEMPLATES } from '@/domain/defaults'
+import { GOAL_TEMPLATES } from '@/domain/defaults'
 import {
   ALL_DAYS,
   COLOR_KEYS,
@@ -20,17 +20,18 @@ import { DIFFICULTY_LABEL, DIFFICULTY_XP, goalBaseXp, WEEKLY_MULTIPLIER } from '
 import { todayKey } from '@/lib/date'
 import { sfx } from '@/lib/feedback'
 import { WEEKDAYS_LETTER, WEEKDAYS_SHORT } from '@/lib/format'
-import { cn, firstGrapheme, uid } from '@/lib/utils'
+import { cn, uid } from '@/lib/utils'
 import { useAppStore } from '@/store/appStore'
 import { useFx } from '@/store/fxStore'
 import { useUi } from '@/store/uiStore'
 import { Button } from '@/components/ui/Button'
 import { FieldHint, Input, Label, Segmented, Textarea } from '@/components/ui/controls'
 import { Modal } from '@/components/ui/Modal'
+import { AppIcon, GOAL_ICON_CHOICES, IconGrid } from '@/lib/icons'
 
 const EMPTY: GoalInput = {
   title: '',
-  icon: '🎯',
+  icon: 'target',
   color: 'blue',
   areaId: null,
   metric: 'check',
@@ -187,7 +188,7 @@ function GoalFormBody() {
                 )}
               >
                 <span className="text-lg" aria-hidden>
-                  {t.input.icon}
+                  <AppIcon name={t.input.icon} />
                 </span>
                 <span>
                   <span className="block text-[13px] font-semibold leading-tight">{t.input.title}</span>
@@ -204,7 +205,7 @@ function GoalFormBody() {
         <div className="flex items-end gap-3">
           <div>
             <Label htmlFor="goal-icon">Ícone</Label>
-            <EmojiPicker value={values.icon} color={values.color} onChange={(icon) => set('icon', icon)} />
+            <IconPicker value={values.icon} color={values.color} onChange={(icon) => set('icon', icon)} />
           </div>
           <div className="min-w-0 flex-1">
             <Label htmlFor="goal-title">Nome da meta</Label>
@@ -412,7 +413,7 @@ function GoalFormBody() {
                     on && 'border-transparent bg-primary text-primary-fg hover:bg-primary',
                   )}
                 >
-                  <span aria-hidden>{a.icon}</span>
+                  <AppIcon name={a.icon} fallback="sparkles" className="size-3.5" />
                   {a.name}
                 </button>
               )
@@ -439,7 +440,7 @@ function GoalFormBody() {
       <div className="sticky -bottom-5 -mx-5 border-t border-border bg-surface px-5 pb-1 pt-3 sm:-bottom-5 sm:-mx-6 sm:px-6">
         <div className="mb-3 flex items-center gap-2 text-[13px]">
           <span aria-hidden className="text-base">
-            {values.icon}
+            <AppIcon name={values.icon} />
           </span>
           <span className="min-w-0 flex-1 truncate">
             <span className="font-semibold">{values.title.trim() || 'Sua meta'}</span>
@@ -470,20 +471,19 @@ function GoalFormBody() {
 /* Campos auxiliares                                                   */
 /* ------------------------------------------------------------------ */
 
-function EmojiPicker({ value, color, onChange }: { value: string; color: GoalInput['color']; onChange: (v: string) => void }) {
+function IconPicker({ value, color, onChange }: { value: string; color: GoalInput['color']; onChange: (v: string) => void }) {
   const [open, setOpen] = useState(false)
-  const [custom, setCustom] = useState('')
   return (
     <Popover.Root open={open} onOpenChange={setOpen}>
       <Popover.Trigger asChild>
         <button
           id="goal-icon"
           type="button"
-          className="tint grid size-11 place-items-center rounded-xl text-[22px] transition-transform hover:scale-105"
+          className="press tint grid size-11 place-items-center rounded-xl text-[22px]"
           style={{ ['--c' as string]: colorVar(color) }}
-          aria-label={`Ícone atual ${value}. Trocar ícone`}
+          aria-label="Trocar ícone"
         >
-          {value}
+          <AppIcon name={value} />
         </button>
       </Popover.Trigger>
       <Popover.Portal>
@@ -491,46 +491,17 @@ function EmojiPicker({ value, color, onChange }: { value: string; color: GoalInp
           align="start"
           sideOffset={8}
           collisionPadding={12}
-          className="z-[60] w-[19rem] animate-fade-in rounded-2xl border border-border bg-surface p-3 shadow-pop outline-none"
+          className="z-[60] w-[19rem] origin-[var(--radix-popover-content-transform-origin)] animate-pop-in rounded-2xl border border-border bg-surface p-3 shadow-pop outline-none"
         >
-          <div className="grid grid-cols-8 gap-1">
-            {EMOJI_CHOICES.map((e) => (
-              <button
-                key={e}
-                type="button"
-                onClick={() => {
-                  onChange(e)
-                  setOpen(false)
-                }}
-                className={cn('grid size-8 place-items-center rounded-lg text-lg hover:bg-surface-2', value === e && 'bg-surface-3')}
-                aria-label={`Usar ${e}`}
-              >
-                {e}
-              </button>
-            ))}
-          </div>
-          <div className="mt-3 flex gap-1.5 border-t border-border pt-3">
-            <input
-              value={custom}
-              onChange={(e) => setCustom(e.target.value)}
-              placeholder="Ou cole um emoji"
-              aria-label="Emoji personalizado"
-              className="field h-9 flex-1 px-2.5"
-            />
-            <button
-              type="button"
-              className="h-9 rounded-lg bg-primary px-3 text-[13px] font-bold text-primary-fg disabled:opacity-40"
-              disabled={!firstGrapheme(custom)}
-              onClick={() => {
-                const g = firstGrapheme(custom)
-                if (g) onChange(g)
-                setCustom('')
-                setOpen(false)
-              }}
-            >
-              Usar
-            </button>
-          </div>
+          <IconGrid
+            choices={GOAL_ICON_CHOICES}
+            value={value}
+            label="Ícone da meta"
+            onChange={(name) => {
+              onChange(name)
+              setOpen(false)
+            }}
+          />
         </Popover.Content>
       </Popover.Portal>
     </Popover.Root>

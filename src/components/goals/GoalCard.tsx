@@ -69,7 +69,7 @@ function subtitle(n: Normalized): string {
       ? rule.metric === 'time'
         ? ` · hoje ${formatMinutes(n.value)}`
         : rule.metric === 'check'
-          ? ' · hoje ✓'
+          ? ' · feito hoje'
           : ` · hoje +${formatNumber(n.value)}`
       : ''
   if (rule.metric === 'time') return `${formatMinutes(n.weekValue)} de ${formatMinutes(n.weekTarget)} na semana${today}`
@@ -183,10 +183,10 @@ export function CheckButton({ goal, date, checked, size = 'md' }: { goal: Goal; 
         logAction(date, goal.id, el, () => toggleCheck(goal.id, date))
       }}
       className={cn(
-        'grid shrink-0 place-items-center rounded-full border-2 transition-[background-color,border-color,color] duration-200',
+        'press grid shrink-0 place-items-center rounded-full border-2',
         size === 'lg' ? 'size-14' : 'size-11',
         checked
-          ? 'animate-pop border-transparent bg-success text-white'
+          ? 'animate-squash border-transparent bg-success text-white'
           : 'border-border-strong text-transparent hover:border-[var(--success)] hover:text-[color-mix(in_oklab,var(--success)_45%,transparent)]',
       )}
     >
@@ -226,7 +226,7 @@ export function Stepper({ goal, date, value }: { goal: Goal; date: DateKey; valu
           const el = e.currentTarget
           logAction(date, goal.id, el, () => setValue(goal.id, date, value + step))
         }}
-        className="grid size-8 place-items-center rounded-full bg-primary text-primary-fg transition-transform active:scale-90"
+        className="grid size-8 place-items-center rounded-full bg-primary text-primary-fg press"
       >
         <Plus className="size-4" aria-hidden />
       </button>
@@ -283,7 +283,7 @@ export function TimeControl({ goal, date }: { goal: Goal; date: DateKey }) {
       <Popover.Root open={open} onOpenChange={setOpen}>
         <Popover.Trigger asChild>
           <button
-            className="grid size-8 place-items-center rounded-full bg-primary text-primary-fg transition-transform active:scale-90"
+            className="grid size-8 place-items-center rounded-full bg-primary text-primary-fg press"
             aria-label={`Adicionar tempo em ${goal.title}`}
           >
             <Plus className="size-4" aria-hidden />
@@ -294,7 +294,7 @@ export function TimeControl({ goal, date }: { goal: Goal; date: DateKey }) {
             align="end"
             sideOffset={8}
             collisionPadding={12}
-            className="z-50 w-64 animate-fade-in rounded-2xl border border-border bg-surface p-3 shadow-pop outline-none"
+            className="z-50 w-64 origin-(--radix-popover-content-transform-origin) animate-pop-in rounded-2xl border border-border bg-surface p-3 shadow-pop outline-none"
           >
             <p className="mb-2 text-xs font-semibold text-muted">Adicionar tempo</p>
             <div className="grid grid-cols-4 gap-1.5">

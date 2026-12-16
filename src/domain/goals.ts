@@ -151,7 +151,7 @@ export function createGoal(input: GoalInput, createdAt: DateKey, order: number):
   return {
     id: uid(),
     title: clean.title,
-    icon: clean.icon || '🎯',
+    icon: clean.icon || 'target',
     color: clean.color,
     areaId: clean.areaId,
     unit: clean.unit,

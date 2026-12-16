@@ -127,9 +127,14 @@
   --animate-float-up: float-up 1100ms cubic-bezier(0.2, 0.7, 0.3, 1) forwards;
   --animate-fade-in: fade-in 160ms ease-out;
   --animate-fade-out: fade-out 140ms ease-in;
-  --animate-dialog-in: dialog-in 200ms cubic-bezier(0.2, 0.8, 0.2, 1);
-  --animate-sheet-in: sheet-in 260ms cubic-bezier(0.2, 0.8, 0.2, 1);
-  --animate-toast-in: toast-in 260ms cubic-bezier(0.2, 0.8, 0.2, 1);
+  --animate-dialog-in: dialog-in 420ms cubic-bezier(0.22, 1.2, 0.36, 1);
+  --animate-pop-in: pop-in 320ms cubic-bezier(0.22, 1.3, 0.36, 1);
+  --animate-page-in: page-in 480ms cubic-bezier(0.16, 1, 0.3, 1) both;
+  --animate-squash: squash 560ms cubic-bezier(0.3, 0.9, 0.4, 1);
+  --animate-anticipate: anticipate 900ms cubic-bezier(0.3, 0.9, 0.35, 1) both;
+  --animate-reveal: reveal 600ms cubic-bezier(0.16, 1, 0.3, 1) both;
+  --animate-sheet-in: sheet-in 420ms cubic-bezier(0.22, 1.15, 0.36, 1);
+  --animate-toast-in: toast-in 460ms cubic-bezier(0.22, 1.3, 0.36, 1);
   --animate-flicker: flicker 2.4s ease-in-out infinite;
   --animate-shine: shine 2.2s ease-in-out infinite;
 
@@ -138,11 +143,14 @@
     60% { transform: scale(1.1); }
     100% { transform: scale(1); }
   }
+  /* sobe num arco suave (movimento em curva), com esticada no início */
   @keyframes float-up {
-    0% { opacity: 0; transform: translate(-50%, 0) scale(0.8); }
-    15% { opacity: 1; transform: translate(-50%, -10px) scale(1.05); }
-    100% { opacity: 0; transform: translate(-50%, -64px) scale(1); }
+    0% { opacity: 0; transform: translate(-50%, 0) scale(0.7, 0.9); }
+    15% { opacity: 1; transform: translate(calc(-50% + 4px), -12px) scale(1.08, 1.02); }
+    45% { transform: translate(calc(-50% + 14px), -38px) scale(1); }
+    100% { opacity: 0; transform: translate(calc(-50% + 20px), -70px) scale(0.96); }
   }
+  /* diálogos nascem do ponto tocado (--tap-dx/--tap-dy vêm do último toque) */
   @keyframes fade-in {
     from { opacity: 0; }
     to { opacity: 1; }
@@ -152,15 +160,43 @@
     to { opacity: 0; }
   }
   @keyframes dialog-in {
-    from { opacity: 0; scale: 0.96; }
-    to { opacity: 1; scale: 1; }
+    from { opacity: 0; transform: scale(0.35); }
+    to { opacity: 1; transform: none; }
+  }
+  @keyframes pop-in {
+    from { opacity: 0; transform: scale(0.75); }
+    to { opacity: 1; transform: none; }
+  }
+  @keyframes page-in {
+    from { opacity: 0; transform: translateY(22px); }
+    to { opacity: 1; transform: none; }
+  }
+  /* achatar e esticar */
+  @keyframes squash {
+    0% { transform: scale(1, 1); }
+    20% { transform: scale(1.35, 0.68); }
+    45% { transform: scale(0.82, 1.25); }
+    70% { transform: scale(1.08, 0.94); }
+    100% { transform: scale(1, 1); }
+  }
+  /* antecipação: encolhe antes de saltar, depois assenta com elástico */
+  @keyframes anticipate {
+    0% { opacity: 0; transform: scale(0.6); }
+    25% { opacity: 1; transform: scale(0.82, 0.74) translateY(6px); }
+    55% { transform: scale(1.14, 1.2) translateY(-10px); }
+    75% { transform: scale(0.96, 0.94); }
+    100% { opacity: 1; transform: none; }
+  }
+  @keyframes reveal {
+    from { opacity: 0; transform: translateY(18px); }
+    to { opacity: 1; transform: none; }
   }
   @keyframes sheet-in {
     from { translate: 0 100%; }
     to { translate: 0 0; }
   }
   @keyframes toast-in {
-    from { opacity: 0; transform: translateY(12px) scale(0.98); }
+    from { opacity: 0; transform: translateY(40px) scale(0.9); }
     to { opacity: 1; transform: translateY(0) scale(1); }
   }
   @keyframes flicker {
@@ -272,6 +308,36 @@
   }
   .dark .tint {
     background-color: color-mix(in oklab, var(--c) 20%, transparent);
+  }
+
+  /* Resposta ao toque em ~40ms; ao soltar, volta com efeito elástico.
+     Por ser transição (e não animação), é interrompível a qualquer momento. */
+  .press {
+    transition-property: transform, background-color, color, box-shadow, opacity, border-color;
+    transition-duration: 380ms, 150ms, 150ms, 150ms, 150ms, 150ms;
+    transition-timing-function: cubic-bezier(0.3, 1.7, 0.5, 1), ease, ease, ease, ease, ease;
+  }
+  .press:active:not(:disabled) {
+    transform: scale(0.9);
+    transition-duration: 40ms;
+    transition-timing-function: ease-out;
+  }
+
+  /* Escalonamento: os filhos entram um após o outro. */
+  .stagger > * {
+    animation: var(--animate-page-in);
+    will-change: transform, opacity;
+  }
+  .stagger > :nth-child(2) { animation-delay: 70ms; }
+  .stagger > :nth-child(3) { animation-delay: 140ms; }
+  .stagger > :nth-child(4) { animation-delay: 210ms; }
+  .stagger > :nth-child(5) { animation-delay: 280ms; }
+  .stagger > :nth-child(6) { animation-delay: 350ms; }
+  .stagger > :nth-child(n + 7) { animation-delay: 420ms; }
+
+  /* O diálogo cresce a partir do ponto tocado: a origem é fixa, só a escala anima. */
+  .from-tap {
+    transform-origin: calc(50% + var(--tap-dx, 0px)) calc(50% + var(--tap-dy, 0px));
   }
 
   .no-scrollbar {

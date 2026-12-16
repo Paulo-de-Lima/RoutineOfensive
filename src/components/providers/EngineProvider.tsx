@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, type ReactNode } from 'react'
 import { pendingUnlocks } from '@/domain/achievements'
+import { chaptersBetween } from '@/domain/story'
 import { computeEngine, type Engine } from '@/domain/engine'
 import { celebrate, sfx } from '@/lib/feedback'
 import { useAppStore } from '@/store/appStore'
@@ -45,11 +46,11 @@ function GamificationWatcher({ engine }: { engine: Engine }) {
       store.unlock(fresh.map((a) => a.id))
       if (fresh.length <= 3) {
         for (const a of fresh) {
-          fx.toast({ title: `Conquista: ${a.title}`, description: `${a.description} +${a.coins} moedas`, tone: 'achievement', icon: '🏆' })
+          fx.toast({ title: `Conquista: ${a.title}`, description: `${a.description} +${a.coins} moedas`, tone: 'achievement', icon: 'trophy' })
         }
       } else {
         const coins = fresh.reduce((acc, a) => acc + a.coins, 0)
-        fx.toast({ title: `${fresh.length} conquistas desbloqueadas!`, description: `+${coins} moedas para a loja.`, tone: 'achievement', icon: '🏆' })
+        fx.toast({ title: `${fresh.length} conquistas desbloqueadas!`, description: `+${coins} moedas para a loja.`, tone: 'achievement', icon: 'trophy' })
       }
       sfx.fanfare()
       celebrate('small')
@@ -58,8 +59,9 @@ function GamificationWatcher({ engine }: { engine: Engine }) {
     // Subida de nível.
     const level = engine.level.level
     if (level > store.lastSeenLevel) {
+      const chapters = chaptersBetween(store.lastSeenLevel, level)
       store.setLastSeenLevel(level)
-      fx.showLevelUp({ level, title: engine.level.title })
+      fx.showLevelUp({ level, title: engine.level.title, chapter: chapters.at(-1)?.n ?? null })
       sfx.fanfare()
       celebrate('big')
     }
@@ -72,7 +74,7 @@ function GamificationWatcher({ engine }: { engine: Engine }) {
         title: `Ofensiva de ${engine.streak.current} ${engine.streak.current === 1 ? 'dia' : 'dias'}!`,
         description: engine.streak.current === 1 ? 'Começou uma nova sequência. Volte amanhã!' : 'Mais um dia garantido. Continue assim!',
         tone: 'streak',
-        icon: '🔥',
+        icon: 'flame',
       })
     }
     streakRef.current = { today: engine.today, extended }
