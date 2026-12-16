@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <title>Rotina Ofensiva — metas, hábitos e progresso</title>
+    <meta
+      name="description"
+      content="Organize metas, hábitos, checklists e tarefas. Acompanhe resumos diários e semanais e evolua com XP, níveis, ofensiva e recompensas."
+    />
+    <link rel="icon" href="/favicon.ico" sizes="48x48" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon-180x180.png" />
+    <meta name="theme-color" content="#f6f6f7" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#0b0b0c" media="(prefers-color-scheme: dark)" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+    <meta name="apple-mobile-web-app-title" content="Ofensiva" />
+    <script>
+      // Aplica o tema antes da primeira pintura para evitar "flash" de cor.
+      try {
+        var raw = localStorage.getItem('rotina-ofensiva')
+        var pref = raw ? (JSON.parse(raw).state || {}).settings : null
+        var theme = pref && pref.theme ? pref.theme : 'system'
+        var dark = theme === 'dark' || (theme === 'system' && window.matchMedia('(prefers-color-scheme: dark)').matches)
+        if (dark) document.documentElement.classList.add('dark')
+      } catch (e) {}
+    </script>
+  </head>
+  <body>
+    <noscript>Ative o JavaScript para usar o Rotina Ofensiva.</noscript>
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>

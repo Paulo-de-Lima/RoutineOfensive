@@ -1,0 +1,301 @@
+@import 'tailwindcss';
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+/* ------------------------------------------------------------------
+   Tokens semânticos. Os valores das cores de metas (--cat-*) vêm de uma
+   paleta categórica validada para daltonismo nos dois temas.
+   ------------------------------------------------------------------ */
+:root {
+  color-scheme: light;
+  --bg: #f6f6f7;
+  --surface: #ffffff;
+  --surface-2: #f3f3f5;
+  --surface-3: #e8e8ec;
+  --border: rgb(12 12 16 / 0.08);
+  --border-strong: rgb(12 12 16 / 0.16);
+  --fg: #18181b;
+  --fg-muted: #5c5c66;
+  --fg-subtle: #8a8a94;
+  --primary: #18181b;
+  --primary-hover: #2c2c31;
+  --primary-fg: #ffffff;
+
+  --brand: #f47230;
+  --brand-text: #c2410c;
+  --success: #0aac23;
+  --success-text: #006c10;
+  --danger: #dc3c3d;
+  --danger-text: #b42318;
+  --warning: #fbb315;
+  --xp: #6a4ce2;
+  --xp-text: #5434d0;
+  --xp-strong: #5b3fd6;
+  --coin: #f2a600;
+  --grid: #ececef;
+  --axis: #c2c2c2;
+
+  --cat-blue: #257de0;
+  --cat-orange: #f47230;
+  --cat-aqua: #00b894;
+  --cat-yellow: #f2a600;
+  --cat-magenta: #ee7fac;
+  --cat-green: #008a17;
+  --cat-violet: #6a4ce2;
+  --cat-red: #ec4647;
+
+  --ring: color-mix(in oklab, var(--brand) 65%, transparent);
+  --shadow-card: 0 1px 2px rgb(16 16 20 / 0.04), 0 1px 1px rgb(16 16 20 / 0.02);
+  --shadow-pop: 0 12px 32px -8px rgb(16 16 20 / 0.18), 0 2px 6px rgb(16 16 20 / 0.06);
+}
+
+.dark {
+  color-scheme: dark;
+  --bg: #0b0b0c;
+  --surface: #161618;
+  --surface-2: #1d1d20;
+  --surface-3: #2a2a2f;
+  --border: rgb(255 255 255 / 0.08);
+  --border-strong: rgb(255 255 255 / 0.16);
+  --fg: #f4f4f5;
+  --fg-muted: #a1a1aa;
+  --fg-subtle: #74747d;
+  --primary: #f4f4f5;
+  --primary-hover: #ffffff;
+  --primary-fg: #161618;
+
+  --brand: #e76624;
+  --brand-text: #fb9a63;
+  --success: #0aac23;
+  --success-text: #53c556;
+  --danger: #eb6263;
+  --danger-text: #f87171;
+  --warning: #fbb315;
+  --xp: #9887ef;
+  --xp-text: #b0a3f5;
+  --xp-strong: #5b3fd6;
+  --coin: #d28e05;
+  --grid: #26262a;
+  --axis: #474747;
+
+  --cat-blue: #338ced;
+  --cat-orange: #e76624;
+  --cat-aqua: #00a888;
+  --cat-yellow: #d28e05;
+  --cat-magenta: #e24d8b;
+  --cat-green: #0aac23;
+  --cat-violet: #9887ef;
+  --cat-red: #eb6263;
+
+  --shadow-card: 0 1px 2px rgb(0 0 0 / 0.4);
+  --shadow-pop: 0 16px 40px -8px rgb(0 0 0 / 0.6), 0 2px 6px rgb(0 0 0 / 0.4);
+}
+
+@theme inline {
+  --color-bg: var(--bg);
+  --color-surface: var(--surface);
+  --color-surface-2: var(--surface-2);
+  --color-surface-3: var(--surface-3);
+  --color-border: var(--border);
+  --color-border-strong: var(--border-strong);
+  --color-fg: var(--fg);
+  --color-muted: var(--fg-muted);
+  --color-subtle: var(--fg-subtle);
+  --color-primary: var(--primary);
+  --color-primary-hover: var(--primary-hover);
+  --color-primary-fg: var(--primary-fg);
+  --color-brand: var(--brand);
+  --color-brand-text: var(--brand-text);
+  --color-success: var(--success);
+  --color-success-text: var(--success-text);
+  --color-danger: var(--danger);
+  --color-danger-text: var(--danger-text);
+  --color-warning: var(--warning);
+  --color-xp: var(--xp);
+  --color-xp-text: var(--xp-text);
+  --color-xp-strong: var(--xp-strong);
+  --color-coin: var(--coin);
+  --shadow-card: var(--shadow-card);
+  --shadow-pop: var(--shadow-pop);
+}
+
+@theme {
+  --font-sans: 'Plus Jakarta Sans Variable', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --breakpoint-xs: 26rem;
+
+  --animate-pop: pop 320ms cubic-bezier(0.2, 0.9, 0.3, 1.35);
+  --animate-float-up: float-up 1100ms cubic-bezier(0.2, 0.7, 0.3, 1) forwards;
+  --animate-fade-in: fade-in 160ms ease-out;
+  --animate-fade-out: fade-out 140ms ease-in;
+  --animate-dialog-in: dialog-in 200ms cubic-bezier(0.2, 0.8, 0.2, 1);
+  --animate-sheet-in: sheet-in 260ms cubic-bezier(0.2, 0.8, 0.2, 1);
+  --animate-toast-in: toast-in 260ms cubic-bezier(0.2, 0.8, 0.2, 1);
+  --animate-flicker: flicker 2.4s ease-in-out infinite;
+  --animate-shine: shine 2.2s ease-in-out infinite;
+
+  @keyframes pop {
+    0% { transform: scale(0.82); }
+    60% { transform: scale(1.1); }
+    100% { transform: scale(1); }
+  }
+  @keyframes float-up {
+    0% { opacity: 0; transform: translate(-50%, 0) scale(0.8); }
+    15% { opacity: 1; transform: translate(-50%, -10px) scale(1.05); }
+    100% { opacity: 0; transform: translate(-50%, -64px) scale(1); }
+  }
+  @keyframes fade-in {
+    from { opacity: 0; }
+    to { opacity: 1; }
+  }
+  @keyframes fade-out {
+    from { opacity: 1; }
+    to { opacity: 0; }
+  }
+  @keyframes dialog-in {
+    from { opacity: 0; scale: 0.96; }
+    to { opacity: 1; scale: 1; }
+  }
+  @keyframes sheet-in {
+    from { translate: 0 100%; }
+    to { translate: 0 0; }
+  }
+  @keyframes toast-in {
+    from { opacity: 0; transform: translateY(12px) scale(0.98); }
+    to { opacity: 1; transform: translateY(0) scale(1); }
+  }
+  @keyframes flicker {
+    0%, 100% { transform: rotate(-2deg) scale(1); }
+    50% { transform: rotate(2deg) scale(1.06); }
+  }
+  @keyframes shine {
+    0% { background-position: -120% 0; }
+    60%, 100% { background-position: 220% 0; }
+  }
+}
+
+@layer base {
+  *,
+  ::before,
+  ::after {
+    border-color: var(--border);
+  }
+
+  html {
+    -webkit-tap-highlight-color: transparent;
+    text-size-adjust: 100%;
+    background-color: var(--bg);
+  }
+
+  body {
+    min-height: 100dvh;
+    background-color: var(--bg);
+    color: var(--fg);
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  button:not(:disabled),
+  [role='button']:not([aria-disabled='true']) {
+    cursor: pointer;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: 2px;
+  }
+
+  ::selection {
+    background: color-mix(in oklab, var(--brand) 28%, transparent);
+  }
+
+  /* Inputs com 16px no celular evitam o zoom automático do iOS. */
+  input,
+  textarea,
+  select {
+    font-size: 16px;
+  }
+  @media (min-width: 640px) {
+    input,
+    textarea,
+    select {
+      font-size: 14px;
+    }
+  }
+
+  input[type='number']::-webkit-inner-spin-button,
+  input[type='number']::-webkit-outer-spin-button {
+    -webkit-appearance: none;
+    margin: 0;
+  }
+  input[type='number'] {
+    -moz-appearance: textfield;
+    appearance: textfield;
+  }
+}
+
+@layer components {
+  .card {
+    background-color: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 1rem;
+    box-shadow: var(--shadow-card);
+  }
+
+  .field {
+    width: 100%;
+    height: 2.75rem;
+    border-radius: 0.75rem;
+    border: 1px solid var(--border-strong);
+    background-color: var(--surface);
+    padding-inline: 0.875rem;
+    color: var(--fg);
+    transition: border-color 120ms, box-shadow 120ms;
+  }
+  .field::placeholder {
+    color: var(--fg-subtle);
+  }
+  .field:focus {
+    outline: none;
+    border-color: color-mix(in oklab, var(--brand) 70%, transparent);
+    box-shadow: 0 0 0 3px color-mix(in oklab, var(--brand) 20%, transparent);
+  }
+  textarea.field {
+    height: auto;
+    padding-block: 0.625rem;
+    resize: vertical;
+  }
+
+  .tint {
+    /* fundo suave na cor da meta; defina --c no elemento */
+    background-color: color-mix(in oklab, var(--c) 14%, transparent);
+  }
+  .dark .tint {
+    background-color: color-mix(in oklab, var(--c) 20%, transparent);
+  }
+
+  .no-scrollbar {
+    scrollbar-width: none;
+  }
+  .no-scrollbar::-webkit-scrollbar {
+    display: none;
+  }
+
+  .pb-safe {
+    padding-bottom: env(safe-area-inset-bottom);
+  }
+  .pt-safe {
+    padding-top: env(safe-area-inset-top);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  ::before,
+  ::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
